@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>GraffovHZ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#fff;--fg:#000;--mut:#666;--ln:#d2d2d2;--card:#f3f3f3;--inv:#000;--invt:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--fg:#fff;--mut:#9a9a9a;--ln:#2b2b2b;--card:#0e0e0e;--inv:#fff;--invt:#000}}
+:root[data-theme="dark"]{--bg:#000;--fg:#fff;--mut:#9a9a9a;--ln:#2b2b2b;--card:#0e0e0e;--inv:#fff;--invt:#000}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:100px}
+main{max-width:560px;margin:0 auto;padding:16px}
+.lg{font-weight:800;letter-spacing:.16em;font-size:15px}.lg i{font-style:normal;opacity:.45}
+.card{border:1px solid var(--ln);background:var(--card);padding:16px;margin:0 0 12px;border-radius:18px}
+button,.btn,select,input,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--fg);border-radius:14px;padding:12px 14px}
+input,select,textarea{font-size:16px;resize:none;width:100%;margin:0 0 8px}
+button,.btn{cursor:pointer;min-height:46px;transition:opacity .15s,transform .15s}
+button:active{opacity:.65;transform:scale(.98)}
+a.btn{display:block;text-align:center;text-decoration:none;margin:10px 0}
+.pr{background:var(--inv);color:var(--invt)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sb{justify-content:space-between}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.g2>*{margin:0}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut)}
+.ph{font-size:26px;font-weight:700}
+.tag{border:1px solid var(--fg);border-radius:999px;padding:3px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.bar{height:8px;background:var(--ln);margin:4px 0 12px;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--fg);border-radius:99px}
+pre{white-space:pre-wrap;font:inherit;margin:6px 0}
+summary{cursor:pointer;font-weight:600;padding:4px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--ln);padding:6px 4px;text-align:left}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:540px;margin:0 auto;display:flex;gap:2px;padding:4px;background:var(--bg);border:1px solid var(--fg);border-radius:22px;z-index:4}
+nav button{flex:1;border:0;border-radius:18px;padding:12px 2px;min-height:44px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;background:none}
+nav button.on{background:var(--inv);color:var(--invt)}
+#ts{display:none;position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;background:var(--inv);color:var(--invt);padding:12px;text-align:center;z-index:5;border-radius:16px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.14em;margin:18px 0 8px}
+</style></head><body>
+<main id="app"></main><div id="ts"></div>
+<nav id="nv"><button data-t="call">Звонок</button><button data-t="leads">Лиды</button><button data-t="scripts">Скрипты</button><button data-t="stats">Статистика</button><button data-t="more">Ещё</button></nav>
+<script>
+const SB='https://zoreicineefzkbagcffy.supabase.co',KEY='sb_publishable_pIEh77Jx31qsbeQm2mpmLQ__VV3c4gj';
+const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand();if(tg.colorScheme)document.documentElement.dataset.theme=tg.colorScheme}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST={new:'Новый',noans:'Недозвон',cb:'Перезвонить',int:'Интерес',mgr:'Передан менеджеру',kp:'КП',won:'Сделка',lost:'Отказ',dnc:'Не звонить'};
+const NI=[{n:'Общий',f:'бизнеса',w:'худи, футболки, форму'},{n:'Кафе и рестораны',f:'кафе и ресторанов',w:'фартуки, кители, футболки'},{n:'Барбершопы и салоны',f:'барбершопов и салонов',w:'фартуки, жилеты, худи'},{n:'Автосервисы и мойки',f:'автосервисов и моек',w:'робы, куртки, футболки'},{n:'Стройка и производство',f:'строительных и производственных компаний',w:'костюмы, жилеты, куртки'},{n:'Клиники',f:'клиник и медцентров',w:'костюмы, халаты'},{n:'Доставка и логистика',f:'служб доставки',w:'куртки, жилеты, термо-худи'}];
+const QUAL=['Кто принимает решение по закупке формы и мерча?','Сколько сотрудников и какой примерно тираж?','Что нужно: худи, футболки, форма, куртки?','Когда нужно и где шьёте сейчас?','В какой мессенджер отправить примеры и расчёт?'];
+const CLOSE='Договорились: отправлю примеры и расчёт в мессенджер. Мой коллега свяжется с вами и обсудит стоимость. Как к вам обращаться?';
+const OBJ=[['Уже есть поставщик','Отлично, значит вы с этим работаете. Мы не заменяем, а даём второй расчёт на сравнение: пришлю примеры и цену. Куда удобнее отправить?'],['Нам это не нужно','Понимаю. Подскажите, у сотрудников сейчас есть единая форма или худи с логотипом? Если нет, это обычно первое, что замечают клиенты.'],['Дорого','Цена зависит от тиража и ткани, от 10 штук есть бюджетные варианты. Назовите примерный бюджет, подберу под него.'],['Пришлите в мессенджер','Конечно. Чтобы не слать лишнего: что нужно и сколько человек? Кому адресовать?'],['Я не решаю','Спасибо за честность. Как зовут человека, который решает, и как с ним связаться? Представлюсь коротко.'],['Перезвоните позже','Конечно. Когда удобно: сегодня после обеда или завтра утром? Поставлю напоминание.']];
+let U=null,leads=[],calls=[],users=[],cur=null,hand=null,busy=false,tab='call',q='',fs='all',sn=0,SC={};
+try{U=JSON.parse(localStorage.getItem('ghz.u'));SC=JSON.parse(localStorage.getItem('ghz.sc'))||{}}catch(e){}
+const toast=m=>{const t=$('#ts');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3000)};
+async function rpc(fn,a){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||'Ошибка сети');return j}
+const call=(fn,a)=>rpc(fn,Object.assign({p_uid:U.id,p_pin:U.pin},a||{}));
+const nic=t=>(NI.find(x=>t&&x.n.toLowerCase().startsWith(String(t).trim().toLowerCase().slice(0,4)))||NI[0]).n;
+const fd=t=>new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const same=t=>new Date(t).toDateString()===new Date().toDateString();
+const dflt=()=>{const d=new Date(Date.now()+864e5);d.setHours(10,0,0,0);const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())};
+const uname=id=>id===(U&&U.id)?U.name:((users.find(x=>x.id===id)||{}).name||'—');
+const isM=()=>U&&U.role==='manager';
+function scr(n,v){const k=n+'|'+v;if(SC[k])return SC[k];const N=NI.find(x=>x.n===n)||NI[0],me=U?U.name:'';
+return v==='A'?'Здравствуйте! Меня зовут '+me+', мы занимаемся разработкой брендированной одежды для бизнеса: шьём '+N.w+' со своим логотипом для '+N.f+', тираж от 10 штук. Подскажите, кто у вас занимается закупкой формы и мерча?':'Здравствуйте, '+me+'. Звоню коротко: помогаем '+N.f+' сделать единую форму с логотипом, чтобы команда выглядела как бренд. Сейчас у сотрудников есть общая форма?'}
+async function load(){try{const r=await Promise.all([call('ghz_leads'),call('ghz_calls'),isM()?call('ghz_users'):[]]);leads=r[0]||[];calls=r[1]||[];users=r[2]||[]}catch(e){toast(e.message)}}
+async function loadNext(){try{const l=await call('ghz_next_lead');cur=l&&l.id?l:null}catch(e){toast(e.message)}}
+async function refresh(){busy=true;render();if(!cur)await loadNext();await load();busy=false;render()}
+async function go(t){tab=t;render();if(t==='call'){await refresh()}else if(t==='leads'||t==='stats'){busy=true;render();await load();busy=false;render()}}
+async function res(st){const n=($('#nt')||{value:''}).value.trim(),l=cur;if(!l)return;busy=true;
+try{await call('ghz_log_call',{p_lead:l.id,p_status:st,p_note:n,p_cb:st==='cb'?new Date($('#cbt').value||dflt()).toISOString():null});
+if(st==='mgr')hand={l,n};cur=null;await loadNext();await load()}catch(e){toast(e.message)}busy=false;render()}
+function handText(h){const l=h.l;return 'Горячий лид (GraffovHZ)\n'+l.name+'\n'+(l.phone||'')+'\n'+[l.city,l.niche].filter(Boolean).join(' · ')+'\nПрозвонщик: '+U.name+(h.n?'\nЗаметки: '+h.n:'')}
+function head(){return '<div class="row sb" style="margin-bottom:6px"><span class="lg">GRAFFOV<i>HZ</i></span><span class="lab">'+(busy?'Загрузка…':U?esc(U.name)+' · '+(isM()?'менеджер':'прозвонщик'):'')+'</span></div>'}
+function vLogin(){return '<div class="card" style="margin-top:24px"><div class="lab">Вход</div><input id="ln" placeholder="Имя" autocapitalize="off" autocomplete="username" style="margin-top:8px"><input id="lp" type="password" placeholder="ПИН-код" autocomplete="current-password"><button class="pr" data-a="login" style="width:100%">Войти</button></div>'}
+function vCall(){const mine=calls.filter(c=>c.user_id===U.id),td=mine.filter(c=>same(c.created_at)),hot=td.filter(c=>c.status==='int'||c.status==='mgr').length,now=Date.now();
+const due=leads.filter(l=>l.owner===U.id&&l.status==='cb'&&l.cb_at&&new Date(l.cb_at)<=now).length;
+const cd=(a,b)=>'<div class="card" style="flex:1;margin:0"><div class="lab">'+a+'</div><div class="ph">'+b+'</div></div>';
+let h='<div class="row" style="margin:12px 0">'+cd('Звонков сегодня',td.length)+cd('Горячих',hot)+cd('Перезвонить',due)+'</div>';
+if(hand){const t=handText(hand);h+='<div class="card" style="border-color:var(--fg)"><div class="lab">Передача менеджеру</div><pre>'+esc(t)+'</pre><button class="pr" data-a="share" style="width:100%;margin-bottom:8px">Отправить в Telegram</button><button data-a="hd" style="width:100%">Скрыть</button></div>'}
+const l=cur;if(!l)return h+'<div class="card">'+(busy?'Загрузка…':'Очередь пуста. Менеджер добавит лиды, затем нажмите «Обновить» во вкладке «Ещё».')+'</div>';
+const n=nic(l.niche),lg=calls.filter(c=>c.lead_id===l.id).slice(0,3),id=l.id;
+const rb=(v,t,c)=>'<button'+(c?' class="pr"':'')+' data-a="res" data-v="'+v+'">'+t+'</button>';
+return h+'<div class="card"><div class="row sb"><span class="lab">'+ST[l.status]+(l.status==='cb'&&l.cb_at?' · '+fd(l.cb_at):'')+'</span><span class="tag">скрипт '+esc(l.ver)+'</span></div><div class="ph" style="font-size:22px;margin-top:6px">'+esc(l.name)+'</div><div>'+esc([l.city,l.niche].filter(Boolean).join(' · '))+'</div>'+(l.note?'<pre class="lab" style="text-transform:none;letter-spacing:0">'+esc(l.note)+'</pre>':'')+
+'<a class="btn pr" href="tel:'+esc(String(l.phone||'').replace(/[^\d+]/g,''))+'">Позвонить '+esc(l.phone)+'</a>'+(lg.length?'<div class="lab">История</div>'+lg.map(x=>'<div style="font-size:13px">'+fd(x.created_at)+' · '+ST[x.status]+(x.note?' · '+esc(x.note):'')+'</div>').join(''):'')+'</div>'+
+'<div class="card"><details open><summary>Скрипт '+esc(l.ver)+' · '+esc(n)+'</summary><pre>'+esc(scr(n,l.ver))+'</pre><div class="lab">Вопросы</div>'+QUAL.map((x,i)=>'<div>'+(i+1)+'. '+esc(x)+'</div>').join('')+'<div class="lab" style="margin-top:8px">Финал</div><pre>'+esc(CLOSE)+'</pre></details><details><summary>Возражения</summary>'+OBJ.map(o=>'<div style="margin:8px 0"><b>'+esc(o[0])+'</b><pre>'+esc(o[1])+'</pre></div>').join('')+'</details></div>'+
+'<div class="card"><textarea id="nt" rows="2" placeholder="Заметка по звонку"></textarea><div class="lab">Перезвонить (для статуса «Перезвонить»)</div><input id="cbt" type="datetime-local" value="'+dflt()+'"><div class="g2">'+rb('noans','Недозвон')+rb('cb','Перезвонить')+rb('int','Интерес')+rb('mgr','Горячий → менеджеру',1)+rb('lost','Отказ')+rb('dnc','Не звонить')+'</div></div>'}
+function list(){const t=q.toLowerCase(),a=leads.filter(l=>(fs==='all'||l.status===fs)&&(!t||((l.name||'')+(l.phone||'')+(l.city||'')).toLowerCase().includes(t)));
+return '<div class="lab" style="margin:6px 0">Найдено: '+a.length+'</div>'+(a.slice(0,80).map(l=>'<div class="card"><div class="row sb"><b>'+esc(l.name)+'</b><span class="tag">'+ST[l.status]+'</span></div><div class="lab">'+esc([l.phone,l.city,l.niche].filter(Boolean).join(' · '))+'</div>'+
+(isM()?'<div class="g2" style="margin-top:8px"><select data-a="st" data-id="'+l.id+'">'+Object.keys(ST).map(k=>'<option value="'+k+'"'+(k===l.status?' selected':'')+'>'+ST[k]+'</option>').join('')+'</select><select data-a="ow" data-id="'+l.id+'">'+users.filter(u=>u.role==='caller').map(u=>'<option value="'+u.id+'"'+(u.id===l.owner?' selected':'')+'>'+esc(u.name)+'</option>').join('')+'</select></div>':'')+'</div>').join('')||'<div class="card">Пока пусто.</div>')}
+function vLeads(){let h='<h2>Лиды ('+leads.length+')</h2><input data-a="q" placeholder="Поиск по названию, телефону, городу" value="'+esc(q)+'"><select data-a="fs"><option value="all">Все статусы</option>'+Object.keys(ST).map(k=>'<option value="'+k+'"'+(k===fs?' selected':'')+'>'+ST[k]+'</option>').join('')+'</select><div id="ll">'+list()+'</div>';
+if(isM())h+='<h2>Добавить лид</h2><div class="card"><input id="na" placeholder="Компания"><input id="ph" placeholder="Телефон"><div class="g2"><input id="ci" placeholder="Город"><select id="ni">'+NI.map(x=>'<option>'+x.n+'</option>').join('')+'</select></div><input id="no" placeholder="Заметка"><button class="pr" data-a="add" style="width:100%">Добавить</button></div><h2>Импорт</h2><div class="card"><div class="lab">Строка = лид: Компания; Телефон; Город; Ниша. Дубли по телефону пропускаются, лиды делятся между прозвонщиками по очереди.</div><input id="fi" type="file" accept=".csv,.txt" data-a="file" style="margin-top:8px"><textarea id="imp" rows="4" placeholder="Кафе Пример; +7 900 000-00-01; Москва; кафе"></textarea><button class="pr" data-a="imp" style="width:100%">Импортировать</button></div>';
+return h+'<h2>Экспорт</h2><div class="g2"><button data-a="exp">CSV лидов</button><button data-a="expcrm">CSV для CRM</button></div>'}
+function vScr(){const n=NI[sn].n;return '<h2>Скрипты</h2><select data-a="sn">'+NI.map((x,i)=>'<option value="'+i+'"'+(i===sn?' selected':'')+'>'+x.n+'</option>').join('')+'</select>'+['A','B'].map(v=>'<div class="lab">Вариант '+v+' (правки хранятся на этом устройстве)</div><textarea data-a="sc" data-k="'+esc(n+'|'+v)+'" rows="6">'+esc(scr(n,v))+'</textarea>').join('')+'<div class="card"><div class="lab">Вопросы</div>'+QUAL.map((x,i)=>'<div>'+(i+1)+'. '+esc(x)+'</div>').join('')+'<div class="lab" style="margin-top:8px">Финал</div><pre>'+esc(CLOSE)+'</pre></div><h2>Возражения</h2>'+OBJ.map(o=>'<div class="card"><b>'+esc(o[0])+'</b><pre>'+esc(o[1])+'</pre></div>').join('')}
+function vStats(){const hot=c=>c.status==='int'||c.status==='mgr',ag=a=>{const r=a.filter(c=>c.status!=='noans').length,h=a.filter(hot).length;return{n:a.length,r,h,cv:r?Math.round(h/r*100):0}};
+const tr=(t,x)=>'<tr><td>'+t+'</td><td>'+x.n+'</td><td>'+x.r+'</td><td>'+x.h+'</td><td>'+x.cv+'%</td></tr>',th='<tr><th></th><th>Звонков</th><th>Дозвон</th><th>Горячих</th><th>Конв.</th></tr>';
+const rows=isM()?users.filter(u=>u.role==='caller'):[{id:U.id,name:U.name,fix:U.fix,bonus:U.bonus}];
+const cnt=k=>leads.filter(l=>l.status===k).length,mx=Math.max(1,...Object.keys(ST).map(cnt));
+return '<h2>Сводка</h2><div class="card"><table>'+th+tr('Сегодня',ag(calls.filter(c=>same(c.created_at))))+tr('Всего',ag(calls))+'</table></div><h2>Прозвонщики</h2><div class="card"><table><tr><th></th><th>Зв.</th><th>Гор.</th><th>Конв.</th><th>Начислено</th></tr>'+rows.map(u=>{const c=calls.filter(x=>x.user_id===u.id),a=ag(c),m=c.filter(x=>x.status==='mgr').length;return '<tr><td>'+esc(u.name)+'</td><td>'+a.n+'</td><td>'+a.h+'</td><td>'+a.cv+'%</td><td>'+((+u.fix||0)+(+u.bonus||0)*m)+' ₽</td></tr>'}).join('')+'</table><div class="lab" style="margin-top:6px">Фикс + бонус за каждого лида, переданного менеджеру</div></div>'+
+'<h2>Скрипты A/B</h2><div class="card"><table>'+th+['A','B'].map(v=>tr('Скрипт '+v,ag(calls.filter(c=>c.ver===v)))).join('')+'</table></div><h2>Воронка</h2><div class="card">'+Object.keys(ST).map(k=>'<div class="row sb"><span>'+ST[k]+'</span><b>'+cnt(k)+'</b></div><div class="bar"><i style="width:'+Math.round(cnt(k)/mx*100)+'%"></i></div>').join('')+'</div>'}
+function vMore(){return '<h2>Аккаунт</h2><div class="card"><div class="lab">Вы вошли как</div><div class="ph" style="font-size:20px">'+esc(U.name)+'</div><div class="lab" style="margin-bottom:10px">'+(isM()?'менеджер':'прозвонщик')+'</div><button data-a="refresh" style="width:100%;margin-bottom:8px">Обновить данные</button><button data-a="logout" style="width:100%">Выйти</button></div><h2>CRM</h2><div class="card"><div class="lab">Сейчас выгрузка CSV для импорта в amoCRM, Bitrix24 или Kommo. Прямая отправка в CRM подключается следующим этапом.</div><button data-a="expcrm" style="width:100%;margin-top:8px">Скачать CSV для CRM</button></div><h2>Прочее</h2><button data-a="theme" style="width:100%">Светлая / тёмная тема</button>'}
+function render(){const nv=$('#nv');nv.style.display=U?'flex':'none';nv.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+$('#app').innerHTML=head()+(U?({call:vCall,leads:vLeads,scripts:vScr,stats:vStats,more:vMore})[tab]():vLogin())}
+function dl(name,rows){const b=new Blob(['\ufeff'+rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(';')).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+const nts=l=>calls.filter(c=>c.lead_id===l.id&&c.note).map(c=>c.note).concat(l.note||[]).join(' | ');
+const parse=t=>t.split(/\r?\n/).map(r=>{const d=[';','\t',','].find(x=>r.includes(x))||';';return r.split(d).map(x=>x.trim().replace(/^"|"$/g,''))}).filter(c=>c[0]||c[1]).filter((c,i)=>!(i===0&&!/\d/.test(c[1]||'')));
+async function imp(rows){if(!rows.length)return toast('Нет данных');busy=true;render();try{const r=await call('ghz_import',{p_rows:rows});toast('Добавлено: '+r.added+', дублей: '+r.dup);await load()}catch(e){toast(e.message)}busy=false;render()}
+document.addEventListener('click',async e=>{const nb=e.target.closest('nav button');if(nb){go(nb.dataset.t);window.scrollTo(0,0);return}
+const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,v=i=>($('#'+i)||{value:''}).value.trim();
+if(a==='login'){try{const r=await rpc('ghz_login',{p_name:v('ln'),p_pin:$('#lp').value});if(!r)return toast('Неверное имя или ПИН');U=Object.assign(r,{pin:$('#lp').value});try{localStorage.setItem('ghz.u',JSON.stringify(U))}catch(x){}tab='call';await refresh()}catch(x){toast(x.message)}}
+else if(a==='logout'){U=null;cur=null;leads=[];calls=[];hand=null;try{localStorage.removeItem('ghz.u')}catch(x){}render()}
+else if(a==='res')res(b.dataset.v);
+else if(a==='hd'){hand=null;render()}
+else if(a==='share'){const u='https://t.me/share/url?url='+encodeURIComponent(handText(hand));tg&&tg.openTelegramLink?tg.openTelegramLink(u):window.open(u,'_blank')}
+else if(a==='refresh')refresh();
+else if(a==='add'){if(!v('na')&&!v('ph'))return toast('Укажите компанию или телефон');imp([{name:v('na'),phone:v('ph'),city:v('ci'),niche:v('ni'),note:v('no')}])}
+else if(a==='imp')imp(parse($('#imp').value).map(c=>({name:c[0],phone:c[1],city:c[2],niche:nic(c[3]),note:c[4]||''})));
+else if(a==='exp')dl('graffovhz-leads.csv',[['Компания','Телефон','Город','Ниша','Статус','Прозвонщик','Перезвонить','Заметки']].concat(leads.map(l=>[l.name,l.phone,l.city,l.niche,ST[l.status],uname(l.owner),l.cb_at?fd(l.cb_at):'',nts(l)])));
+else if(a==='expcrm')dl('graffovhz-crm.csv',[['Название сделки','Контакт','Телефон','Этап','Ответственный','Примечание']].concat(leads.filter(l=>l.status!=='dnc').map(l=>[l.name+' · '+l.niche,l.name,l.phone,ST[l.status],uname(l.owner),nts(l)])));
+else if(a==='theme'){const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark'}});
+document.addEventListener('input',e=>{if(e.target.dataset.a==='q'){q=e.target.value;$('#ll').innerHTML=list()}});
+document.addEventListener('change',async e=>{const t=e.target,a=t.dataset.a;if(!a)return;
+if(a==='file'){const f=t.files[0];if(f)f.text().then(x=>$('#imp').value=x);return}
+if(a==='sc'){SC[t.dataset.k]=t.value;try{localStorage.setItem('ghz.sc',JSON.stringify(SC))}catch(x){}return}
+if(a==='sn'){sn=+t.value;render()}else if(a==='fs'){fs=t.value;$('#ll').innerHTML=list()}
+else if(a==='st'||a==='ow'){try{await call('ghz_update_lead',{p_lead:t.dataset.id,p_status:a==='st'?t.value:null,p_owner:a==='ow'?t.value:null});await load()}catch(x){toast(x.message)}render()}});
+render();if(U)refresh();
+</script></body></html>
